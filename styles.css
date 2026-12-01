@@ -1,0 +1,461 @@
+/* ==========================================================
+   Hand-Drawn Highlight (手绘高亮标注)
+   支持 8 种手绘笔法 × 8 种配色，适配 Border 明暗主题与双端
+   ========================================================== */
+
+/* ---- 8 色变量定义 ---- */
+mark.hdh,
+.hdh-preview-mark,
+.hdh-mini {
+  --hdh-c: #9775fa;
+  --hdh-bg: rgba(151, 117, 250, 0.24);
+}
+
+[data-hdh-color="pink"]   { --hdh-c: #f06595; --hdh-bg: rgba(240, 101, 149, 0.26); }
+[data-hdh-color="yellow"] { --hdh-c: #fab005; --hdh-bg: rgba(250, 176, 5, 0.30); }
+[data-hdh-color="green"]  { --hdh-c: #40c057; --hdh-bg: rgba(64, 192, 87, 0.25); }
+[data-hdh-color="blue"]   { --hdh-c: #4dabf7; --hdh-bg: rgba(77, 171, 247, 0.26); }
+[data-hdh-color="purple"] { --hdh-c: #9775fa; --hdh-bg: rgba(151, 117, 250, 0.25); }
+[data-hdh-color="orange"] { --hdh-c: #fd7e14; --hdh-bg: rgba(253, 126, 20, 0.26); }
+[data-hdh-color="red"]    { --hdh-c: #fa5252; --hdh-bg: rgba(250, 82, 82, 0.24); }
+[data-hdh-color="cyan"]   { --hdh-c: #22b8cf; --hdh-bg: rgba(34, 184, 207, 0.25); }
+
+.theme-dark [data-hdh-color="yellow"] { --hdh-bg: rgba(250, 176, 5, 0.24); }
+
+/* ---- 基础重置：抹掉浏览器和主题对 <mark> 的默认黄底 ---- */
+mark.hdh,
+.hdh-preview-mark {
+  position: relative;
+  display: inline;
+  background: transparent !important;
+  color: inherit !important;
+  padding: 0 2px;
+  border-radius: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---- 1. 荧光笔 (highlight) ---- */
+mark.hdh[data-hdh="highlight"],
+.hdh-preview-mark[data-hdh="highlight"] {
+  background: linear-gradient(
+    104deg,
+    transparent 0%,
+    var(--hdh-bg) 3%,
+    var(--hdh-bg) 96%,
+    transparent 100%
+  ) !important;
+  border-radius: 6px 3px 7px 4px / 4px 7px 3px 6px;
+  padding: 1px 5px;
+}
+
+/* ---- 2. 下划线 (underline) ---- */
+mark.hdh[data-hdh="underline"],
+.hdh-preview-mark[data-hdh="underline"] {
+  padding-bottom: 3px;
+  background-image: none !important;
+}
+mark.hdh[data-hdh="underline"]::after,
+.hdh-preview-mark[data-hdh="underline"]::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -2px;
+  height: 5px;
+  pointer-events: none;
+  background-color: var(--hdh-c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5 Q 35 2.5, 65 5.8 T 118 4.8' stroke='black' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5 Q 35 2.5, 65 5.8 T 118 4.8' stroke='black' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+/* ---- 3. 波浪线 (wave) ---- */
+mark.hdh[data-hdh="wave"],
+.hdh-preview-mark[data-hdh="wave"] {
+  padding-bottom: 4px;
+}
+mark.hdh[data-hdh="wave"]::after,
+.hdh-preview-mark[data-hdh="wave"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 6px;
+  pointer-events: none;
+  background-color: var(--hdh-c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6' viewBox='0 0 16 6'%3E%3Cpath d='M0 3.5 Q 4 0.5, 8 3.5 T 16 3.5' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left bottom / 14px 6px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6' viewBox='0 0 16 6'%3E%3Cpath d='M0 3.5 Q 4 0.5, 8 3.5 T 16 3.5' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left bottom / 14px 6px;
+}
+
+/* ---- 4. 双下划线 (double) ---- */
+mark.hdh[data-hdh="double"],
+.hdh-preview-mark[data-hdh="double"] {
+  padding-bottom: 5px;
+}
+mark.hdh[data-hdh="double"]::after,
+.hdh-preview-mark[data-hdh="double"]::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -3px;
+  height: 7px;
+  pointer-events: none;
+  background-color: var(--hdh-c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 3.5 Q 45 1.8, 118 3.2' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 9 Q 65 7.2, 116 8.8' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 3.5 Q 45 1.8, 118 3.2' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 9 Q 65 7.2, 116 8.8' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+/* ---- 5. 方框 (box) ---- */
+mark.hdh[data-hdh="box"],
+.hdh-preview-mark[data-hdh="box"] {
+  padding: 1px 6px;
+  margin: 0 1px;
+  border: 1.8px solid var(--hdh-c);
+  border-radius: 5px 9px 4px 8px / 8px 4px 9px 5px;
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--hdh-c) 30%, transparent);
+}
+
+/* ---- 6. 圆圈 (circle) ---- */
+mark.hdh[data-hdh="circle"],
+.hdh-preview-mark[data-hdh="circle"] {
+  display: inline-block;
+  padding: 2px 11px;
+  margin: 0 2px;
+}
+mark.hdh[data-hdh="circle"]::after,
+.hdh-preview-mark[data-hdh="circle"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px -5px;
+  pointer-events: none;
+  background-color: var(--hdh-c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 54' preserveAspectRatio='none'%3E%3Cpath d='M16 11 C 46 2, 118 3, 132 23 C 141 37, 108 51, 66 50 C 20 49, 4 38, 8 22 C 11 10, 44 5, 86 7' stroke='black' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 54' preserveAspectRatio='none'%3E%3Cpath d='M16 11 C 46 2, 118 3, 132 23 C 141 37, 108 51, 66 50 C 20 49, 4 38, 8 22 C 11 10, 44 5, 86 7' stroke='black' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+/* ---- 7. 删除线 (strike) ---- */
+mark.hdh[data-hdh="strike"]::after,
+.hdh-preview-mark[data-hdh="strike"]::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 46%;
+  height: 6px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background-color: var(--hdh-c);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5 Q 55 3, 118 5.2' stroke='black' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5 Q 55 3, 118 5.2' stroke='black' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+/* ---- 8. 划掉 (cross) ---- */
+mark.hdh[data-hdh="cross"]::after,
+.hdh-preview-mark[data-hdh="cross"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 -2px;
+  pointer-events: none;
+  background-color: var(--hdh-c);
+  opacity: 0.85;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36' preserveAspectRatio='none'%3E%3Cpath d='M4 30 Q 60 17, 116 6' stroke='black' stroke-width='2.8' fill='none' stroke-linecap='round'/%3E%3Cpath d='M6 7 Q 62 19, 114 31' stroke='black' stroke-width='2.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36' preserveAspectRatio='none'%3E%3Cpath d='M4 30 Q 60 17, 116 6' stroke='black' stroke-width='2.8' fill='none' stroke-linecap='round'/%3E%3Cpath d='M6 7 Q 62 19, 114 31' stroke='black' stroke-width='2.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+/* ==========================================================
+   Sylva 风格选笔弹窗 UI
+   ========================================================== */
+
+.hdh-modal .modal {
+  width: 390px;
+  max-width: 92vw;
+  padding: 18px 20px 16px;
+  border-radius: 18px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+}
+
+.hdh-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.hdh-title {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.hdh-preview-box {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  min-height: 76px;
+  padding: 18px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  font-size: 1.45em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.hdh-style-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.hdh-style-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 4px 8px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-normal);
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.hdh-style-btn:hover {
+  background: var(--background-secondary);
+}
+
+.hdh-style-btn.is-active {
+  background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-secondary));
+  border-color: color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+}
+
+.hdh-style-sample {
+  font-size: 0.96em;
+  font-weight: 600;
+  line-height: 1.3;
+  display: inline-block;
+}
+
+.hdh-style-label {
+  font-size: 0.76em;
+  color: var(--text-muted);
+}
+
+.hdh-style-btn.is-active .hdh-style-label {
+  color: var(--interactive-accent);
+  font-weight: 600;
+}
+
+.hdh-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 4px 12px;
+  border-top: 1px solid var(--background-modifier-border);
+  margin-bottom: 8px;
+}
+
+.hdh-color-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  padding: 0;
+}
+
+.hdh-color-dot:hover {
+  transform: scale(1.12);
+}
+
+.hdh-color-dot.is-active {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--background-primary), 0 0 0 4px var(--dot-ring);
+}
+
+.hdh-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hdh-btn-clear {
+  font-size: 0.85em;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.hdh-btn-clear:hover {
+  color: var(--text-error);
+  border-color: var(--text-error);
+}
+
+.hdh-btn-apply {
+  flex: 1;
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  cursor: pointer;
+}
+
+.hdh-btn-apply:hover {
+  filter: brightness(1.06);
+}
+
+
+/* ==========================================================
+   选区悬浮笔法条（选中文字即刻弹出）
+   ========================================================== */
+
+.hdh-float-bar {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 9px;
+  border-radius: 14px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px) scale(0.98);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  user-select: none;
+}
+
+.hdh-float-bar.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.hdh-float-styles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hdh-float-style-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 58px;
+  padding: 6px 5px 5px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-normal);
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+}
+
+.hdh-float-style-btn:hover {
+  background: var(--background-secondary);
+  transform: translateY(-1px);
+}
+
+.hdh-float-style-btn.is-last {
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-secondary));
+  border-color: color-mix(in srgb, var(--interactive-accent) 35%, transparent);
+}
+
+.hdh-float-sample {
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.hdh-float-label {
+  font-size: 0.7em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.hdh-float-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 7px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.hdh-float-colors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hdh-float-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.hdh-float-dot:hover {
+  transform: scale(1.16);
+}
+
+.hdh-float-dot.is-active {
+  transform: scale(1.14);
+  box-shadow: 0 0 0 2px var(--background-primary), 0 0 0 3.5px var(--dot-ring);
+}
+
+.hdh-float-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hdh-float-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  font-size: 0.74em;
+  border-radius: 6px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.hdh-float-action-btn:hover {
+  color: var(--text-normal);
+  border-color: var(--interactive-accent);
+}
+
+.hdh-float-action-btn.is-danger:hover {
+  color: var(--text-error);
+  border-color: var(--text-error);
+}
